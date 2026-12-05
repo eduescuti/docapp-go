@@ -22,7 +22,7 @@ import { CoberturaAceptada, Institucion, ObraSocialConPlanes, TipoInstitucion } 
 import { crearInstitucion, listInstituciones, listObrasSociales } from "@/services";
 import { useTheme } from "@/theme";
 import { resumenCoberturas } from "@/utils/cobertura";
-import { hoyIso, normalizar } from "@/utils/format";
+import { normalizar, hoyArgentina } from "@/utils/format";
 
 const TIPOS: { value: TipoInstitucion; label: string; icon: LucideIcon }[] = [
   { value: "hospital", label: "Hospital", icon: Hospital },
@@ -101,7 +101,7 @@ export default function AdminInstitucionesScreen() {
         latitud: parseCoordenada(latitud),
         longitud: parseCoordenada(longitud),
         coberturas,
-        fuente: { fuente: fuente.fuente, fuenteUrl: fuente.fuenteUrl, verificadoEl: hoyIso() },
+        fuente: { fuente: fuente.fuente, fuenteUrl: fuente.fuenteUrl, verificadoEl: hoyArgentina() },
       });
       limpiar();
       setFormAbierto(false);

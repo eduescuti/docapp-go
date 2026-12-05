@@ -13,6 +13,7 @@ import { es } from "date-fns/locale";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 
 import { useTheme } from "@/theme";
+import { hoyArgentina } from "@/utils/format";
 import { Text } from "../base/Text";
 
 interface CalendarioProps {
@@ -57,7 +58,7 @@ export function Calendario({ valor, onChange, desde, hasta, diasMarcados }: Cale
   }, [mes]);
 
   const titulo = format(mes, "MMMM yyyy", { locale: es });
-  const hoy = format(new Date(), ISO);
+  const hoy = hoyArgentina();
 
   return (
     <View

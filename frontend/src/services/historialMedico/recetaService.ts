@@ -1,5 +1,5 @@
 import { Especialidad, Medico, Receta } from "@/domain";
-import { hoyIso } from "@/utils/format";
+import { hoyArgentina } from "@/utils/format";
 
 import { api } from "../apiClient";
 import { agruparEnCarpetas, CarpetaAnio } from "./carpetas";
@@ -27,7 +27,7 @@ export interface DatosNuevaReceta {
 }
 
 /** Una receta es activa hasta su último día de consumo inclusive; después pasa a pasadas. */
-export const esRecetaActiva = (receta: Receta): boolean => receta.vigenteHasta >= hoyIso();
+export const esRecetaActiva = (receta: Receta): boolean => receta.vigenteHasta >= hoyArgentina();
 
 /** Hace un GET de todas las recetas del paciente, archivadas o no (historial médico). */
 export async function listRecetasPaciente(): Promise<Receta[]> {

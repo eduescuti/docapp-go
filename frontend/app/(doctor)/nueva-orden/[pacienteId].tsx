@@ -8,7 +8,7 @@ import { Medico, Paciente } from "@/domain";
 import { aceptaCobertura, crearOrden, getMedicoActual, getPaciente, getPlanMedico, LugarDeAtencion, listLugaresDeAtencion } from "@/services";
 import { useTheme } from "@/theme";
 import { dejarAviso } from "@/utils/ui";
-import { formatFechaLarga, hoyIso } from "@/utils/format";
+import { formatFechaLarga, hoyArgentina } from "@/utils/format";
 
 /**
  * El profesional le asigna una orden médica al paciente: qué estudios, con qué indicaciones y dónde hacerlos
@@ -89,7 +89,7 @@ export default function NuevaOrdenScreen() {
 
         <Card style={styles.fecha}>
           <Calendar size={16} color={theme.colors.primary} />
-          <Text style={[styles.fechaTexto, { color: theme.colors.foreground }]}>Emitida hoy, {formatFechaLarga(hoyIso())}</Text>
+          <Text style={[styles.fechaTexto, { color: theme.colors.foreground }]}>Emitida hoy, {formatFechaLarga(hoyArgentina())}</Text>
         </Card>
 
         <TextField

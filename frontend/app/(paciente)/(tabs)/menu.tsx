@@ -134,32 +134,31 @@ export default function MenuScreen() {
           <SectionHeader title={seccion.titulo} />
           <View style={styles.grid}>
             {seccion.items.map((item) => {
-              let badge = 0;
-              if (item.ruta === "/cuenta/notificaciones") {
-                badge = noLeidas;
-              } else if (item.ruta === "/cuenta/feedback") {
-                badge = feedbacksPendientes;
+              let badge: string | null = null;
+              if (item.ruta === "/cuenta/notificaciones" && noLeidas > 0) {
+                badge = `${noLeidas} sin leer`;
+              } else if (item.ruta === "/cuenta/feedback" && feedbacksPendientes > 0) {
+                badge = `${feedbacksPendientes} por calificar`;
               }
 
               return (
                 <View key={item.label} style={styles.gridCell}>
                   <Card
                     padded={false}
+                    llenar
                     style={styles.gridItem}
                     onPress={() => router.push(item.ruta)}
-                    accessibilityLabel={badge > 0 ? `${item.label}, ${badge} pendientes` : item.label}
+                    accessibilityLabel={badge ? `${item.label}, ${badge}` : item.label}
                   >
                     <View style={[styles.gridIcon, { backgroundColor: theme.colors.accent }]}>
                       <item.icon size={20} color={theme.colors.accentForeground} />
                     </View>
-                    <Text style={[styles.gridLabel, { color: theme.colors.foreground }]} numberOfLines={2}>
-                      {item.label}
-                    </Text>
-                    {badge > 0 && (
+                    <Text style={[styles.gridLabel, { color: theme.colors.foreground }]}>{item.label}</Text>
+                    {badge ? (
                       <View style={[styles.badge, { backgroundColor: theme.colors.danger }]}>
-                        <Text style={styles.badgeText}>{badge}</Text>
+                        <Text style={[styles.badgeText, { color: theme.colors.dangerForeground }]}>{badge}</Text>
                       </View>
-                    )}
+                    ) : null}
                   </Card>
                 </View>
               );
@@ -190,26 +189,25 @@ const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12 },
   gridCell: { width: "48%" },
   gridItem: {
-    height: 116,
+    minHeight: 116,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 10,
+    paddingVertical: 14,
     gap: 10,
   },
   gridIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   gridLabel: { fontSize: 13, lineHeight: 17, fontWeight: "600", textAlign: "center" },
   badge: {
-    position: "absolute",
-    top: 10,
-    right: 10,
-    minWidth: 20,
-    height: 20,
-    borderRadius: 10,
-    paddingHorizontal: 6,
+    minHeight: 22,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 2,
+    alignSelf: "center",
     alignItems: "center",
     justifyContent: "center",
   },
-  badgeText: { color: "#FFFFFF", fontSize: 11, fontWeight: "700" },
+  badgeText: { fontSize: 12, fontWeight: "700", textAlign: "center" },
   logoutCard: { marginTop: 4, marginBottom: 24 },
   logoutRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   logoutLeft: { flexDirection: "row", alignItems: "center", gap: 12 },

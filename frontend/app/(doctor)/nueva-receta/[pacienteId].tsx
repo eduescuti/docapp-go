@@ -8,7 +8,7 @@ import { Medico, Paciente } from "@/domain";
 import { crearReceta, getMedicoActual, getPaciente } from "@/services";
 import { useTheme } from "@/theme";
 import { dejarAviso } from "@/utils/ui";
-import { fechaEnDiasIso, formatFechaLarga, hoyIso } from "@/utils/format";
+import { formatFechaLarga, hoyArgentina, sumarDias } from "@/utils/format";
 
 /**
  * El profesional le asigna una receta al paciente: medicamento, dosis, cómo tomarla, duración e indicaciones.
@@ -83,7 +83,7 @@ export default function NuevaRecetaScreen() {
 
         <Card style={styles.fecha}>
           <Calendar size={16} color={theme.colors.primary} />
-          <Text style={[styles.fechaTexto, { color: theme.colors.foreground }]}>Emitida hoy, {formatFechaLarga(hoyIso())}</Text>
+          <Text style={[styles.fechaTexto, { color: theme.colors.foreground }]}>Emitida hoy, {formatFechaLarga(hoyArgentina())}</Text>
         </Card>
 
         <TextField
@@ -111,7 +111,7 @@ export default function NuevaRecetaScreen() {
           error={duracion && !duracionValida ? "Tiene que ser de 1 a 365 días." : undefined}
           hint={
             duracionValida
-              ? `Activa hasta el ${formatFechaLarga(fechaEnDiasIso(dias))}.`
+              ? `Activa hasta el ${formatFechaLarga(sumarDias(hoyArgentina(), dias))}.`
               : "Define hasta cuándo la receta está activa."
           }
         />

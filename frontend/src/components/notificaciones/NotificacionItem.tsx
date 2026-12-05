@@ -10,11 +10,12 @@ import {
   Pill,
 } from "lucide-react-native";
 import type { LucideIcon } from "lucide-react-native";
-import { formatDistanceToNow, parseISO } from "date-fns";
+import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 
 import { Notificacion, TipoNotificacion } from "@/domain";
 import { useTheme } from "@/theme";
+import { instanteArgentina } from "@/utils/format";
 import { alPresionar } from "@/utils/ui";
 import { Text } from "../base/Text";
 
@@ -39,7 +40,7 @@ interface NotificacionItemProps {
 export function NotificacionItem({ notificacion: n, onPress }: NotificacionItemProps) {
   const { theme } = useTheme();
   const Icono = ICONOS[n.tipo];
-  const hace = formatDistanceToNow(parseISO(n.fecha), { addSuffix: true, locale: es });
+  const hace = formatDistanceToNow(instanteArgentina(n.fecha), { addSuffix: true, locale: es });
 
   return (
     <Pressable

@@ -1,6 +1,5 @@
-import { differenceInMinutes, parseISO } from "date-fns";
-
 import { Especialidad, Institucion, Medico, Paciente, Sede, Turno } from "@/domain";
+import { minutosHasta } from "@/utils/format";
 
 import { api } from "../apiClient";
 
@@ -135,14 +134,16 @@ export async function rechazarTurno(turnoId: string): Promise<Turno> {
 /** Hasta cuántas horas antes del turno se puede cancelar o reprogramar (igual para toda la app). */
 export const HORAS_MINIMAS_CANCELACION = 24;
 
+/** Hasta cuántos días adelante se puede reservar: la app lo usa para la tira de días y el calendario; el backend lo vuelve a controlar. */
+export const DIAS_MAXIMOS_RESERVA = 90;
+
 /**
  * Por qué el paciente ya no puede cancelar ni reprogramar el turno, o `null` si puede: solo los activos (pendientes y
  * confirmados) y hasta 24 h antes. La app lo usa para deshabilitar los botones; el backend lo vuelve a controlar.
  */
 export function motivoSinCambios(turno: Turno): string | null {
   if (turno.estado !== "pendiente" && turno.estado !== "confirmado") return "Este turno ya no está activo.";
-  const minutos = differenceInMinutes(parseISO(`${turno.fecha}T${turno.hora}`), new Date());
-  if (minutos < HORAS_MINIMAS_CANCELACION * 60) {
+  if (minutosHasta(turno.fecha, turno.hora) < HORAS_MINIMAS_CANCELACION * 60) {
     return `Faltan menos de ${HORAS_MINIMAS_CANCELACION} h para el turno: ya no se puede cancelar ni reprogramar desde la app.`;
   }
   return null;

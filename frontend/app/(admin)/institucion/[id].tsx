@@ -17,7 +17,7 @@ import { CoberturaAceptada, Institucion, ObraSocialConPlanes } from "@/domain";
 import { getInstitucion, guardarCoberturasInstitucion, listObrasSociales } from "@/services";
 import { useTheme } from "@/theme";
 import { textoFuente } from "@/utils/cobertura";
-import { hoyIso, ETIQUETA_TIPO } from "@/utils/format";
+import { ETIQUETA_TIPO, hoyArgentina } from "@/utils/format";
 
 const FUENTE_VACIA: FuenteEditable = { fuente: "web_institucion", fuenteUrl: "" };
 
@@ -61,7 +61,7 @@ export default function AdminInstitucionScreen() {
       const actualizada = await guardarCoberturasInstitucion(institucion.id, coberturas, {
         fuente: fuente.fuente,
         fuenteUrl: fuente.fuenteUrl,
-        verificadoEl: hoyIso(),
+        verificadoEl: hoyArgentina(),
       });
       setInstitucion(actualizada);
       setMensaje({ tipo: "ok", texto: "Coberturas guardadas. Los pacientes de esas obras sociales ya la ven." });

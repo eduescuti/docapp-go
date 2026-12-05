@@ -8,7 +8,7 @@ import { Paciente, PlanConObraSocial, Turno } from "@/domain";
 import { listPacientesAsignados, listPlanesMedicos, listTurnosMedico } from "@/services";
 import { useTheme } from "@/theme";
 import { nombrePlan } from "@/utils/cobertura";
-import { formatFechaCorta, hoyIso, iniciales } from "@/utils/format";
+import { formatFechaCorta, iniciales, hoyArgentina } from "@/utils/format";
 import { normalizarDni } from "@/utils/validation";
 
 interface PacienteAsignado {
@@ -34,7 +34,7 @@ export default function DoctorPacientesScreen() {
           listTurnosMedico(),
           listPlanesMedicos(),
         ]);
-        const hoy = hoyIso();
+        const hoy = hoyArgentina();
         const lista = pacientes.map((paciente) => ({
           paciente,
           plan: planes.find((p) => p.id === paciente.planMedicoId),

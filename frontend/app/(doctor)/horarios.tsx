@@ -14,6 +14,7 @@ import {
   listMisFranjas,
 } from "@/services";
 import { Theme, useTheme } from "@/theme";
+import { diaDeLaSemana, hoyArgentina } from "@/utils/format";
 
 const NOMBRE_DIA: Record<DiaSemana, string> = {
   0: "Domingo",
@@ -426,7 +427,7 @@ function VistaSemana({ franjas, colorDe, seleccionadaId, onSeleccionar, nombreLu
   const inicio = Math.floor(Math.min(...franjas.map((f) => aMinutos(f.desde))) / 60);
   const fin = Math.max(inicio + 4, Math.ceil(Math.max(...franjas.map((f) => aMinutos(f.hasta))) / 60));
   const horas = Array.from({ length: fin - inicio + 1 }, (_, i) => inicio + i);
-  const hoy = new Date().getDay() as DiaSemana;
+  const hoy = diaDeLaSemana(hoyArgentina()) as DiaSemana;
 
   return (
     <Card padded={false} style={styles.semana}>

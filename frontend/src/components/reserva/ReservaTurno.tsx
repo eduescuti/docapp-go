@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
-import { addDays, format } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
 import { Check, CheckCircle2, Heart, Map as MapaIcono, Star } from "lucide-react-native";
 
@@ -9,6 +9,7 @@ import { Especialidad, Institucion, Medico, Sede, Turno } from "@/domain";
 import {
   alternarInstitucionFavorita,
   crearTurno,
+  DIAS_MAXIMOS_RESERVA,
   FiltroDisponibilidad,
   getInstitucion,
   getMedico,
@@ -21,7 +22,7 @@ import {
   searchMedicos,
 } from "@/services";
 import { useTheme } from "@/theme";
-import { capitalizar, fechaEnDiasIso, formatFechaLarga, hoyIso, iniciales, nombreConTitulo, ETIQUETA_TIPO } from "@/utils/format";
+import { capitalizar, formatFechaLarga, iniciales, nombreConTitulo, ETIQUETA_TIPO, hoyArgentina, sumarDias } from "@/utils/format";
 import { Avatar } from "../base/Avatar";
 import { BottomSheet } from "../modales/BottomSheet";
 import { Card } from "../base/Card";
@@ -39,8 +40,6 @@ interface ReservaTurnoProps {
   sedeDelMapa?: { sedeId: string; n: string };
   onReservado: (turno: Turno) => void;
 }
-
-const DIAS_RESERVABLES = 90;
 
 const AYUDA_FAVORITOS = {
   titulo: "¿Para qué sirven los favoritos?",
@@ -81,7 +80,7 @@ export function ReservaTurno({ medicoIdInicial, turnoAReprogramarId, sedeDelMapa
   const [especialidades, setEspecialidades] = useState<Especialidad[]>([]);
   const [sedes, setSedes] = useState<Record<string, SedeConInstitucion>>({});
 
-  const [fecha, setFecha] = useState<string | null>(hoyIso);
+  const [fecha, setFecha] = useState<string | null>(hoyArgentina);
   const fechaElegidaPorElPaciente = useRef(false);
   const [hora, setHora] = useState<string | null>(null);
 
@@ -95,21 +94,22 @@ export function ReservaTurno({ medicoIdInicial, turnoAReprogramarId, sedeDelMapa
   const [error, setError] = useState<string | null>(null);
   const [reservado, setReservado] = useState<{ turno: Turno; medico: Medico; lugar?: SedeConInstitucion } | null>(null);
 
-  const hoy = useMemo(hoyIso, []);
-  const limite = useMemo(() => fechaEnDiasIso(DIAS_RESERVABLES), []);
+  const hoy = useMemo(hoyArgentina, []);
+  const limite = useMemo(() => sumarDias(hoy, DIAS_MAXIMOS_RESERVA), [hoy]);
 
   const dias = useMemo<DiaTira[]>(
     () =>
-      Array.from({ length: DIAS_RESERVABLES + 1 }, (_, i) => {
-        const dia = addDays(new Date(), i);
+      Array.from({ length: DIAS_MAXIMOS_RESERVA + 1 }, (_, i) => {
+        const iso = sumarDias(hoy, i);
+        const dia = parseISO(iso);
         return {
-          iso: format(dia, "yyyy-MM-dd"),
+          iso,
           diaSemana: capitalizar(format(dia, "EEE", { locale: es })),
           diaMes: format(dia, "d"),
           etiqueta: `Elegir ${format(dia, "EEEE d 'de' MMMM", { locale: es })}`,
         };
       }),
-    [],
+    [hoy],
   );
 
   // A quiénes se les piden los horarios: a los que le aparecen al paciente por su plan y, si viene
@@ -172,7 +172,9 @@ export function ReservaTurno({ medicoIdInicial, turnoAReprogramarId, sedeDelMapa
     setLibres(null);
     if (!fecha || !filtro) return;
     let activo = true;
-    listHorariosLibres(filtro, fecha).then((lista) => activo && setLibres(lista));
+    listHorariosLibres(filtro, fecha)
+      .then((lista) => activo && setLibres(lista))
+      .catch(() => activo && setLibres([]));
     return () => {
       activo = false;
     };
@@ -183,9 +185,11 @@ export function ReservaTurno({ medicoIdInicial, turnoAReprogramarId, sedeDelMapa
   useEffect(() => {
     if (libres === null || libres.length > 0 || !filtro || fechaElegidaPorElPaciente.current || fecha !== hoy) return;
     let activo = true;
-    listDiasConTurnos(filtro, hoy, limite).then((lista) => {
-      if (activo && lista[0] && !fechaElegidaPorElPaciente.current) setFecha(lista[0]);
-    });
+    listDiasConTurnos(filtro, hoy, limite)
+      .then((lista) => {
+        if (activo && lista[0] && !fechaElegidaPorElPaciente.current) setFecha(lista[0]);
+      })
+      .catch(() => {});
     return () => {
       activo = false;
     };

@@ -1,5 +1,5 @@
 import { EstadoTurno } from "@/domain";
-import { hoyIso, nombreConTitulo } from "@/utils/format";
+import { nombreConTitulo, hoyArgentina } from "@/utils/format";
 
 import { getEspecialidad } from "../catalogos/catalogoService";
 import { listEstudiosPaciente } from "./estudioService";
@@ -24,7 +24,7 @@ export interface EventoHistorial {
  * - Tiene varias llamadas a GETs de distintas funciones, para armar la línea de tiempo completa.
 */
 export async function getHistorialPaciente(): Promise<EventoHistorial[]> {
-  const hoy = hoyIso();
+  const hoy = hoyArgentina();
   const [turnos, estudios, recetas] = await Promise.all([
     listTurnosPaciente(),
     listEstudiosPaciente(),

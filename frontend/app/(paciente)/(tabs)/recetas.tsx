@@ -29,14 +29,14 @@ import { useTheme } from "@/theme";
 import { useAviso } from "@/hooks/useAviso";
 import { useCarpetasArchivo } from "@/hooks/useCarpetasArchivo";
 import { conservarSiIgual } from "@/utils/ui";
-import { formatFechaLarga, nombreConTitulo } from "@/utils/format";
+import { formatFechaLarga, nombreConTitulo, hoyArgentina } from "@/utils/format";
 
 type Tab = "activas" | "pasadas";
 
 /** Cuánto queda para el último día de consumo: "Quedan 12 días", "Último día de consumo". */
 function textoVigencia(receta: Receta): string {
   const fecha = parseISO(receta.vigenteHasta);
-  const dias = differenceInCalendarDays(fecha, new Date());
+  const dias = differenceInCalendarDays(fecha, parseISO(hoyArgentina()));
 
   if (dias < 0) return `Venció ${format(fecha, "dd/MM/yy")}`;
   if (dias === 0) return "Hoy es el último día";

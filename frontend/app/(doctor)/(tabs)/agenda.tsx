@@ -2,13 +2,13 @@ import { useCallback, useMemo, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 import { CalendarClock, CalendarX2, Clock, MapPin } from "lucide-react-native";
-import { addMonths, endOfMonth, format, startOfMonth, subMonths } from "date-fns";
+import { addMonths, endOfMonth, format, parseISO, startOfMonth, subMonths } from "date-fns";
 
 import { Calendario, Card, EmptyState, EncabezadoTab, ScreenContainer, StatusBadge, Text } from "@/components";
 import { listAgendaMedico, TurnoDeAgenda } from "@/services";
 import { useTheme } from "@/theme";
 import { conservarSiIgual } from "@/utils/ui";
-import { formatFechaLarga, hoyIso } from "@/utils/format";
+import { formatFechaLarga, hoyArgentina } from "@/utils/format";
 
 /** Meses hacia atrás y hacia adelante que se pueden recorrer en el calendario. */
 const MESES_RANGO = 6;
@@ -22,7 +22,7 @@ export default function DoctorAgendaScreen() {
   const router = useRouter();
 
   const [agenda, setAgenda] = useState<TurnoDeAgenda[]>([]);
-  const [fecha, setFecha] = useState(hoyIso);
+  const [fecha, setFecha] = useState(hoyArgentina);
 
   useFocusEffect(
     useCallback(() => {
@@ -38,7 +38,7 @@ export default function DoctorAgendaScreen() {
   );
 
   const { desde, hasta } = useMemo(() => {
-    const hoy = new Date();
+    const hoy = parseISO(hoyArgentina());
     return {
       desde: format(startOfMonth(subMonths(hoy, MESES_RANGO)), "yyyy-MM-dd"),
       hasta: format(endOfMonth(addMonths(hoy, MESES_RANGO)), "yyyy-MM-dd"),
@@ -82,7 +82,7 @@ export default function DoctorAgendaScreen() {
 
       <View style={styles.encabezadoDia}>
         <Text variant="heading" style={[styles.tituloDia, { color: theme.colors.foreground }]}>
-          {fecha === hoyIso() ? "Hoy" : formatFechaLarga(fecha)}
+          {fecha === hoyArgentina() ? "Hoy" : formatFechaLarga(fecha)}
         </Text>
         <Text style={[styles.cantidad, { color: theme.colors.mutedForeground }]}>
           {activosDelDia} {activosDelDia === 1 ? "turno" : "turnos"}

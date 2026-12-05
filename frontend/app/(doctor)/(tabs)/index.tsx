@@ -15,7 +15,7 @@ import {
 } from "@/services";
 import { useTheme } from "@/theme";
 import { conservarSiIgual } from "@/utils/ui";
-import { fechaEnDiasIso, formatFechaCorta, hoyIso } from "@/utils/format";
+import { formatFechaCorta, hoyArgentina, sumarDias } from "@/utils/format";
 
 /**
  * Inicio del profesional: resumen del día y próximos turnos agrupados por fecha. El calendario está en Agenda. La
@@ -38,7 +38,7 @@ export default function DoctorInicioScreen() {
       let activo = true;
       (async () => {
         const m = await getMedicoActual();
-        const hoy = hoyIso();
+        const hoy = hoyArgentina();
         // Un solo pedido por dato: la agenda ya viene con paciente y lugar.
         const [esp, agenda, asignados, franjas] = await Promise.all([
           getEspecialidad(m.especialidadId),
@@ -69,8 +69,8 @@ export default function DoctorInicioScreen() {
     return pacienteId ? (`/(doctor)/paciente/${pacienteId}` as const) : undefined;
   };
 
-  const hoy = hoyIso();
-  const enUnaSemana = fechaEnDiasIso(7);
+  const hoy = hoyArgentina();
+  const enUnaSemana = sumarDias(hoy, 7);
   const turnosHoy = proximos.filter(({ turno }) => turno.fecha === hoy).length;
   const turnosSemana = proximos.filter(({ turno }) => turno.fecha <= enUnaSemana).length;
   const pendientes = proximos.filter(({ turno }) => turno.estado === "pendiente").length;

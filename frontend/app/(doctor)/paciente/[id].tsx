@@ -50,7 +50,7 @@ import { useTheme } from "@/theme";
 import { useAviso } from "@/hooks/useAviso";
 import { tomarAviso } from "@/utils/ui";
 import { nombrePlan } from "@/utils/cobertura";
-import { formatFechaCorta, formatFechaHora, formatFechaLarga, hoyIso, iniciales } from "@/utils/format";
+import { formatFechaCorta, formatFechaHora, formatFechaLarga, iniciales, hoyArgentina } from "@/utils/format";
 
 interface Ficha {
   medico: Medico;
@@ -208,8 +208,10 @@ export default function DoctorPacienteScreen() {
       setARechazar(null);
       await cargar();
     } catch (e) {
+      // P. ej. el paciente lo canceló mientras la ficha estaba abierta: se recarga para mostrar el estado real.
       setErrorTurno(e instanceof Error ? e.message : "No se pudo actualizar el turno.");
       setARechazar(null);
+      await cargar();
     } finally {
       setProcesando(null);
     }
@@ -239,7 +241,7 @@ export default function DoctorPacienteScreen() {
   }
 
   const { paciente, plan, turnos, recetas, ordenes, notas } = ficha;
-  const hoy = hoyIso();
+  const hoy = hoyArgentina();
   const proximos = turnos.filter((t) => esProximo(t, hoy));
   const historial = turnos.filter((t) => !esProximo(t, hoy));
   const libreta = armarLibreta(historial, recetas, ordenes);

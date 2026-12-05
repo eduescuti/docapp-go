@@ -1,4 +1,4 @@
-import { addDays, format, parseISO } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
 
 import type { Medico, TipoInstitucion } from "@/domain";
@@ -21,15 +21,35 @@ export function formatFechaHora(fechaHoraIso: string): string {
   return format(parseISO(fechaHoraIso), "dd/MM/yyyy HH:mm");
 }
 
-/** Fecha local de hoy en ISO "yyyy-MM-dd" (sin el corrimiento de zona horaria de toISOString). */
-export function hoyIso(): string {
-  return fechaEnDiasIso(0);
+// ---------- Hora de Argentina ----------
+
+/**
+ * Zona horaria de las fechas y horas de negocio (turnos, recetas, órdenes, avisos): Argentina, UTC−3 todo el año (sin
+ * horario de verano desde 2009). Es la misma constante y son las mismas funciones que en el backend
+ * (`backend/src/utils/tiempo.ts`): la app no usa la zona del teléfono para decidir qué es "hoy".
+ */
+export const ZONA_HORARIA = "-03:00";
+
+const DESFASE_MS = Date.parse("1970-01-01T00:00:00Z") - Date.parse(`1970-01-01T00:00:00${ZONA_HORARIA}`);
+const MS_DIA = 24 * 60 * 60 * 1000;
+
+/** La fecha de hoy en Argentina: "2026-12-05". */
+export const hoyArgentina = (): string => new Date(Date.now() + DESFASE_MS).toISOString().slice(0, 10);
+
+/** "yyyy-MM-dd" corrido esa cantidad de días (hacia atrás si es negativa). */
+export const sumarDias = (fecha: string, dias: number): string =>
+  new Date(Date.parse(`${fecha}T12:00:00Z`) + dias * MS_DIA).toISOString().slice(0, 10);
+
+/** Minutos que faltan desde ahora hasta esa fecha y hora argentinas (negativo si ya pasó). */
+export function minutosHasta(fecha: string, hora: string): number {
+  return (Date.parse(`${fecha}T${hora}:00${ZONA_HORARIA}`) - Date.now()) / 60000;
 }
 
-/** Como `hoyIso`, corrida esa cantidad de días: `fechaEnDiasIso(7)` es dentro de una semana. */
-export function fechaEnDiasIso(dias: number): string {
-  return format(addDays(new Date(), dias), "yyyy-MM-dd");
-}
+/** 0 = domingo … 6 = sábado, del día "yyyy-MM-dd". */
+export const diaDeLaSemana = (fecha: string): number => new Date(`${fecha}T12:00:00Z`).getUTCDay();
+
+/** El momento de una fecha con hora argentina como la manda la API ("2026-12-05T14:30"). */
+export const instanteArgentina = (fechaHora: string): Date => new Date(`${fechaHora}:00${ZONA_HORARIA}`);
 
 // ---------- Texto ----------
 
