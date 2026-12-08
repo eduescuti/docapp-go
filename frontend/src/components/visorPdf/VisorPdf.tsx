@@ -14,7 +14,8 @@ const ORIGEN_VISOR = "https://localhost/";
 /** Visor de PDF en Android/iOS: pdf.js dentro de un WebView (la versión web es `VisorPdf.web.tsx`). */
 export function VisorPdf({ datos, zoom, onListo, onError, style }: VisorPdfProps) {
   const { theme } = useTheme();
-  const webView = useRef<WebView>(null);
+  // `<object>`: el mismo arreglo de tipos de react-native-webview 14 que en `MapaCentros`.
+  const webView = useRef<WebView<object>>(null);
   const [listo, setListo] = useState(false);
   const html = useMemo(() => crearHtmlVisorPdf({ datos, fondo: theme.colors.muted }), [datos, theme.colors.muted]);
 
@@ -40,7 +41,7 @@ export function VisorPdf({ datos, zoom, onListo, onError, style }: VisorPdfProps
 
   return (
     <View style={[styles.contenedor, style]}>
-      <WebView
+      <WebView<object>
         ref={webView}
         source={{ html, baseUrl: ORIGEN_VISOR }}
         originWhitelist={["*"]}

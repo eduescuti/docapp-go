@@ -7,7 +7,7 @@ import { useTheme } from "@/theme";
 import { OPCIONES_STACK, PRESENTACION_BASE, rutaInicio } from "@/utils/ui";
 
 // Aunque se entre directo a una pantalla interna (p. ej. un link), las pestañas quedan debajo.
-export const unstable_settings = { initialRouteName: "(tabs)" };
+export const unstable_settings = { anchor: "(tabs)" };
 
 /**
  * Modo profesional. Las cuatro pestañas (Inicio, Agenda, Pacientes, Perfil) viven en `(tabs)` y se

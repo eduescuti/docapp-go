@@ -1,5 +1,5 @@
 import React, { forwardRef } from "react";
-import { StyleSheet, TextInput, TextInputProps, View } from "react-native";
+import { StyleSheet, TextInput, TextInputInstance, TextInputProps, View } from "react-native";
 
 import { useTheme } from "@/theme";
 import { Text } from "../base/Text";
@@ -12,7 +12,7 @@ export interface TextFieldProps extends TextInputProps {
 }
 
 /** Input con etiqueta, ayuda y error, con los tokens del tema activo. */
-export const TextField = forwardRef<TextInput, TextFieldProps>(function TextField(
+export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function TextField(
   { label, error, hint, right, style, multiline, ...rest },
   ref,
 ) {

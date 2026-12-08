@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, ScrollViewInstance, StyleSheet, View } from "react-native";
 import { format, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
 import { CalendarDays, ChevronDown } from "lucide-react-native";
@@ -52,7 +52,7 @@ export const PasoFecha = React.memo(function PasoFecha({ fecha, hoy, limite, dia
   }, []);
 
   // La tira acompaña a la fecha elegida (sea desde la tira o desde el calendario).
-  const tira = useRef<ScrollView>(null);
+  const tira = useRef<ScrollViewInstance>(null);
   const [anchoTira, setAnchoTira] = useState(0);
   useEffect(() => {
     const indice = dias.findIndex((d) => d.iso === fecha);

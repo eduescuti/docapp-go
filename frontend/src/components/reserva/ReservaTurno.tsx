@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFocusEffect, useRouter } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Pressable, ScrollView, ScrollViewInstance, StyleSheet, View } from "react-native";
 import { format, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
 import { Check, CheckCircle2, Heart, Map as MapaIcono, Star } from "lucide-react-native";
@@ -248,7 +248,7 @@ export function ReservaTurno({ medicoIdInicial, turnoAReprogramarId, sedeDelMapa
     if (sedesOpcionIds.includes(sedeDelMapa.sedeId)) setSedeId(sedeDelMapa.sedeId);
   }, [sedeDelMapa, sedesOpcionIds]);
 
-  const tiraHoras = useRef<ScrollView>(null);
+  const tiraHoras = useRef<ScrollViewInstance>(null);
   // Al cambiar de día, la tira de horarios vuelve a empezar por el primero.
   useEffect(() => {
     tiraHoras.current?.scrollTo({ x: 0, animated: false });

@@ -8,6 +8,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  ScrollViewInstance,
   StyleSheet,
   View,
 } from "react-native";
@@ -48,7 +49,7 @@ const alineacionWeb = Platform.OS === "web" ? ({ scrollSnapAlign: "start" } as o
  */
 export function Carrusel({ paginas, activo = true, anchoInicial = 0 }: CarruselProps) {
   const { theme } = useTheme();
-  const scroll = useRef<ScrollView>(null);
+  const scroll = useRef<ScrollViewInstance>(null);
   const desplazamientoX = useRef(new Animated.Value(0)).current;
 
   const pistaX = useRef(new Animated.Value(0)).current;

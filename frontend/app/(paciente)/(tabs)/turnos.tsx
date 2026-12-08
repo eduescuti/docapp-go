@@ -354,7 +354,7 @@ export default function TurnosScreen() {
                     <Text style={[styles.eliminarTodoTexto, { color: theme.colors.danger }]}>Eliminar todo</Text>
                   </Pressable>
                 </View>
-              ) : null
+              ) : undefined
             }
             ListEmptyComponent={
               <Text style={[styles.vacio, { color: theme.colors.mutedForeground }]}>

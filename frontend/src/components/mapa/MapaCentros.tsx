@@ -20,7 +20,8 @@ const ORIGEN_MAPA = "https://localhost/";
  */
 export function MapaCentros(props: MapaCentrosProps) {
   const { theme } = useTheme();
-  const webView = useRef<WebView>(null);
+  // react-native-webview 14 declara `WebView<P = undefined>` y sus props quedan en `never`: con `<object>` vuelven a ser las de la 13.
+  const webView = useRef<WebView<object>>(null);
 
   // El HTML depende solo del tema: puntos, selección y ubicación viajan como mensajes.
   // El centro inicial se toma una sola vez para no recargar el mapa al moverse.
@@ -45,7 +46,7 @@ export function MapaCentros(props: MapaCentrosProps) {
 
   return (
     <View style={[styles.contenedor, props.style]}>
-      <WebView
+      <WebView<object>
         key={theme.id}
         ref={webView}
         source={{ html, baseUrl: ORIGEN_MAPA }}

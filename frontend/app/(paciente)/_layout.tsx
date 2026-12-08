@@ -7,7 +7,7 @@ import { useTheme } from "@/theme";
 import { OPCIONES_STACK, PRESENTACION_BASE, rutaInicio } from "@/utils/ui";
 
 // Aunque se entre directo a una pantalla de detalle (p. ej. un link), las pestañas quedan debajo.
-export const unstable_settings = { initialRouteName: "(tabs)" };
+export const unstable_settings = { anchor: "(tabs)" };
 
 /**
  * Modo paciente. Las cinco pestañas (Inicio, Turnos, Estudios, Recetas, Menú) viven en `(tabs)` y se

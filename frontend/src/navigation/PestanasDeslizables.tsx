@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Keyboard, LayoutChangeEvent, PanResponder, Platform, StyleProp, StyleSheet, View, ViewStyle } from "react-native";
-import { withLayoutContext } from "expo-router";
+import { unstable_useReconcileTabHistory, withLayoutContext } from "expo-router";
 import { createNavigatorFactory, TabRouter, useNavigationBuilder } from "expo-router/react-navigation";
 
 /**
@@ -58,21 +58,59 @@ interface NavegadorProps {
 
 const limitar = (valor: number, min: number, max: number) => Math.min(Math.max(valor, min), max);
 
+interface EstadoParcial {
+  index: number;
+  routes: RutaPestana[];
+  routeNames: string[];
+}
+
+/**
+ * Expo Router 58 arranca el estado con las pestañas ya abiertas, no con todas. Las que faltan se completan con una
+ * ruta provisoria (clave = nombre), igual que hace Expo Router en sus propias pestañas, hasta que `preload` las agrega.
+ */
+function completarPestanas(
+  estado: EstadoParcial,
+  descriptores: Record<string, DescriptorPestana>,
+  describir: (ruta: { key: undefined; name: string }) => DescriptorPestana,
+) {
+  const enfocada = estado.routes[estado.index]?.key;
+  const routes = estado.routeNames.map((name) => estado.routes.find((r) => r.name === name) ?? { key: name, name });
+  const completos = { ...descriptores };
+  for (const ruta of routes) completos[ruta.key] ??= describir({ key: undefined, name: ruta.name });
+  return { state: { index: Math.max(0, routes.findIndex((r) => r.key === enfocada)), routes }, descriptors: completos };
+}
+
 function NavegadorPestanas({ id, initialRouteName, backBehavior, children, screenOptions, screenListeners, tabBar, swipeEnabled = true }: NavegadorProps) {
 
-  const { state, descriptors, navigation, NavigationContent } = useNavigationBuilder(TabRouter, {
+  const navegador = useNavigationBuilder(TabRouter, {
     id,
     initialRouteName,
     backBehavior,
     children,
     screenOptions,
     screenListeners,
-  } as never) as unknown as {
-    state: { index: number; routes: RutaPestana[] };
+  } as never);
+  // Expo Router 58: guarda en el estado la pestaña a la que vuelve "Atrás" (backBehavior="history").
+  unstable_useReconcileTabHistory(navegador);
+  const parcial = navegador as unknown as {
+    state: EstadoParcial;
     descriptors: Record<string, DescriptorPestana>;
-    navigation: { navigate: (name: string) => void };
+    describe: (ruta: { key: undefined; name: string }) => DescriptorPestana;
+    navigation: { navigate: (name: string) => void; preload: (name: string) => void };
     NavigationContent: React.ComponentType<{ children: React.ReactNode }>;
   };
+  const { navigation, NavigationContent } = parcial;
+  const estadoParcial = parcial.state;
+  const { state, descriptors } = useMemo(
+    () => completarPestanas(estadoParcial, parcial.descriptors, parcial.describe),
+    [estadoParcial, parcial.descriptors, parcial.describe],
+  );
+
+  useEffect(() => {
+    for (const nombre of estadoParcial.routeNames) {
+      if (!estadoParcial.routes.some((r) => r.name === nombre)) navigation.preload(nombre);
+    }
+  }, [estadoParcial, navigation]);
 
   const { index, routes } = state;
   const [ancho, setAncho] = useState(0);
@@ -214,7 +252,8 @@ function NavegadorPestanas({ id, initialRouteName, backBehavior, children, scree
           >
             {routes.map((ruta, i) => {
               const enfocada = i === index;
-              const armada = enfocada || Math.abs(i - index) <= 1 || visitadas.current.has(ruta.key);
+              const provisoria = !estadoParcial.routes.some((r) => r.key === ruta.key);
+              const armada = !provisoria && (enfocada || Math.abs(i - index) <= 1 || visitadas.current.has(ruta.key));
               return (
                 <View
                   key={ruta.key}
