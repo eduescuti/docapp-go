@@ -32,7 +32,8 @@ const config: ExpoConfig = {
         apiKey: googleMapsApiKey,
       },
     },
-    googleServicesFile: "./google-services.json",
+    // En EAS llega como variable de tipo archivo: google-services.json está en .gitignore y no se sube.
+    googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? "./google-services.json",
   },
   web: {
     favicon: "./assets/favicon.png",
@@ -41,7 +42,8 @@ const config: ExpoConfig = {
     [
       "expo-notifications",
       {
-        icon: "./assets/splash-icon.png",
+        // Silueta blanca sobre transparente: Android la pinta con `color`. Una imagen a color se ve con un fondo blanco.
+        icon: "./assets/notification-icon.png",
         color: "#0284c7",
       },
     ],
@@ -88,7 +90,7 @@ const config: ExpoConfig = {
   ],
   extra: {
     eas: {
-      projectId: "728cb1fa-cb6e-4462-914f-4a8feadbf32e", // 👈 Pegá acá el UUID que te dio EAS
+      projectId: "6eabc2c5-91f8-4da0-9891-eceac011d526",
     },
   },
 
